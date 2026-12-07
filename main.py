@@ -34,13 +34,21 @@ LINE = (
 )
 
 
+def validate_line(line: str) -> str:
+    """Reject control characters and enforce the 1-140 char gate."""
+    assert 1 <= len(line) <= 140, f"line is {len(line)} chars"
+    assert line.strip(), "line must not be only whitespace"
+    bad = [c for c in line if ord(c) < 0x20 or ord(c) == 0x7F]
+    assert not bad, f"line contains control characters: {bad!r}"
+    return line
+
+
 def main() -> None:
-    assert 1 <= len(LINE) <= 140, f"line is {len(LINE)} chars"
-    assert LINE.strip(), "line must not be only whitespace"
+    line = validate_line(LINE)
     out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output"
     os.makedirs(out_dir, exist_ok=True)
     with open(os.path.join(out_dir, "entry.txt"), "w", encoding="utf-8") as f:
-        f.write(LINE)
+        f.write(line)
 
 
 if __name__ == "__main__":
